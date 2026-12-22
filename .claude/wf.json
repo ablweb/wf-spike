@@ -1,15 +1,16 @@
 {
-  "profile": "ci",
   "forge": {
     "host": "github",
     "base": "https://github.com",
     "email_domain": "wf.invalid"
   },
   "app": "ablweb/wf-spike",
+  "tasks": "ablweb/wf-spike-tasks",
   "ci": {
     "image": "docker.io/library/python:3.12",
     "full": "pip install -q -r requirements.txt && python -m unittest discover -s tests",
-    "fast": "python -m unittest discover -s tests"
+    "fast": "python -m unittest discover -s tests",
+    "model": "python3 .claude/hooks/model.py"
   },
   "risk": {
     "A": {
@@ -41,6 +42,26 @@
         "scripts/**",
         ".gitignore"
       ]
+    }
+  },
+  "policy": {
+    "follow": "always",
+    "review": "exception"
+  },
+  "agents": {
+    "classes": [
+      "A",
+      "B"
+    ],
+    "roles": {
+      "developer": "implement",
+      "reviewer": "review",
+      "tester": {
+        "stage": "implement",
+        "classes": [
+          "A"
+        ]
+      }
     }
   }
 }

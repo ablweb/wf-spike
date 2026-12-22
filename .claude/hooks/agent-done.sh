@@ -200,7 +200,7 @@ review() {
   [ "$head" = "$sha" ] || strike "PR #$pr moved on since your packet (head ${head:0:7}, you read ${sha:0:7}): read .claude/wf/review/t$n.md again and give your verdict again."
   if [ "$v" = approve ]; then
     out=$("$FORGE" dev update-branch "$pr" 2>&1) || tell "review of task $n not posted: $out"
-    if [ "$out" = updated ]; then   # main moved while the PR waited: the new head carries the approval, the merge is scheduled again
+    if grep -qx updated <<<"$out"; then   # main moved while the PR waited: the new head carries the approval, the merge is scheduled again (a line of its own: the tool may also write on stderr)
       sha=$(head_of "$pr"); "$FORGE" dev automerge "$pr" >/dev/null 2>&1
     fi
   fi

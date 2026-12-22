@@ -9,7 +9,7 @@
   "ci": {
     "image": "docker.io/library/python:3.12",
     "full": "pip install -q -r requirements.txt && python -m unittest discover -s tests",
-    "fast": "python -m unittest discover -s tests",
+    "fast": "python3 -m unittest discover -s tests",
     "model": "python3 .claude/hooks/model.py"
   },
   "risk": {

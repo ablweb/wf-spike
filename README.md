@@ -1,1 +1,3 @@
-# wf-spike
+# wordtools
+
+Small text helpers.

@@ -80,10 +80,11 @@ pack() { # PR: the review packet the reviewer reads; the head its verdict binds 
   mkdir -p "${packet%/*}" && echo "$head" >"$ST/$key.head"
   printf '# Review of task #%s\n\nPR #%s at %s, branch agent/t%s. The branch files are in %s/\n\n~~~~~diff\n%s\n~~~~~\n' \
     "$n" "$1" "$head" "$n" "${top#"$FORGE_WORK"/}" "$d" >"$packet"
+  [ -z "${stale:-}" ] || printf '\nDocs this change does not touch, which name things it changes:\n%s\nRead them: if one no longer matches the code, request that change.\n' "$(sed 's/^/- /' <<<"$stale")" >>"$packet"
 }
 
 implement() {
-  local b=agent/t$n cur out rc pr s ups log bad subj fast ci review labels rv_agent rv_op msg
+  local b=agent/t$n cur out rc pr s ups log bad subj fast ci review labels rv_agent rv_op msg stale hint
   case $top in */.claude/worktrees/*) ;; *) tell "pipeline not started: the developer did not work in a worktree ($top)";; esac
   cd "$top" || exit 0
   cur=$(git symbolic-ref --short HEAD 2>/dev/null) || tell "pipeline not started: detached HEAD in $top"
@@ -168,6 +169,9 @@ $(tail -n 30 <<<"$out")"
 $log
 Fix the files and finish again.";;
   esac
+  # wf-full: docs the change does not touch that name something it changes (stale-docs.py). A hint for whoever reviews, it blocks nothing.
+  stale=; [ ! -f "$HERE/stale-docs.py" ] || stale=$(python3 "$HERE/stale-docs.py" "$(git merge-base HEAD refs/wf/main)" 2>/dev/null)
+  hint=; [ -z "$stale" ] || hint=" Docs that may be out of date: $(paste -sd'|' <<<"$stale" | sed 's/|/; /g')."
   ci="CI green"; [ "$s" = success ] || ci="CI still running (if it turns red: .claude/hooks/forge dev ci-log $pr, and give the log to the same developer)"
   if [ -n "$review" ]; then
     pack "$pr" || tell "PR #$pr (task $n): $ci, but the review packet could not be written"
@@ -177,12 +181,12 @@ Fix the files and finish again.";;
       jq -nc --arg m "[pipeline] PR #$pr (task $n): $ci; the pipeline started the reviewer. Its word: wf/status.sh $FORGE_WORK --wait $n" '{systemMessage: $m}'; exit 0
     fi
     msg="PR #$pr (task $n): $ci; it needs a review. Next: start the reviewer with 'Review task #$n.'"
-    [ -z "$rv_op" ] || msg+=" It also waits for the operator's review: read the diff (.claude/hooks/forge review pr-diff $pr), then approve it with wf/approve.sh $FORGE_WORK $pr."
+    [ -z "$rv_op" ] || msg+=" It also waits for the operator's review: read the diff (.claude/hooks/forge review pr-diff $pr), then approve it with wf/approve.sh $FORGE_WORK $pr.$hint"
     done_ "$msg"
   fi
-  [ -z "$rv_op" ] || done_ "PR #$pr (task $n): $ci; it waits for the operator's review (the task is marked high risk). Next: read the diff (.claude/hooks/forge review pr-diff $pr), then approve it with wf/approve.sh $FORGE_WORK $pr, or send your comments to the same developer."
-  merged "$pr" && done_ "PR #$pr (task $n): CI green, merged"
-  done_ "PR #$pr (task $n): $ci; no review needed, the forge merges it by itself"
+  [ -z "$rv_op" ] || done_ "PR #$pr (task $n): $ci; it waits for the operator's review (the task is marked high risk). Next: read the diff (.claude/hooks/forge review pr-diff $pr), then approve it with wf/approve.sh $FORGE_WORK $pr, or send your comments to the same developer.$hint"
+  merged "$pr" && done_ "PR #$pr (task $n): CI green, merged.$hint"
+  done_ "PR #$pr (task $n): $ci; no review needed, the forge merges it by itself.$hint"
 }
 
 review() {

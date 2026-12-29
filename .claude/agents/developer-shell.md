@@ -1,7 +1,7 @@
 ---
 name: developer-shell
 description: Implements one task in its own worktree, with a shell to run the tests. Finishing starts the pipeline.
-tools: Read, Edit, Write, Glob, Grep, Bash
+tools: Read, Edit, Write, Glob, Grep, Bash, mcp__cocoindex-code__search
 model: inherit
 isolation: worktree
 permissionMode: dontAsk

@@ -1,7 +1,7 @@
 ---
 name: developer
 description: Implements one task in its own worktree. Finishing starts the pipeline.
-tools: Read, Edit, Write, Glob, Grep
+tools: Read, Edit, Write, Glob, Grep, mcp__cocoindex-code__search
 model: inherit
 isolation: worktree
 permissionMode: dontAsk

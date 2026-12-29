@@ -1,7 +1,7 @@
 ---
 name: pt-developer
 description: Implements one task in its own worktree, with the smallest complete change (ponytail rules). Finishing starts the pipeline.
-tools: Read, Edit, Write, Glob, Grep
+tools: Read, Edit, Write, Glob, Grep, mcp__cocoindex-code__search
 model: inherit
 isolation: worktree
 permissionMode: dontAsk

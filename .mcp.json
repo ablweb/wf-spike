@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "cocoindex-code": {"type": "stdio", "command": "ccc", "args": ["mcp"], "env": {"COCOINDEX_DISABLE_USAGE_TRACKING": "1"}}
+  }
+}

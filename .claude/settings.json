@@ -78,7 +78,8 @@
       "Read(/.claude/worktrees/*/docs)",
       "Read(/.claude/worktrees/*/tests)",
       "Read(/.claude/worktrees/*/src)",
-      "Read(/.claude/wf/review/**)"
+      "Read(/.claude/wf/review/**)",
+      "mcp__cocoindex-code__search"
     ]
   },
   "hooks": {

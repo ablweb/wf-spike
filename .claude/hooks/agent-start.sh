@@ -8,6 +8,7 @@ f=${CLAUDE_PROJECT_DIR:-.}/.claude/agents/$type.md
 [ -f "$f" ] || exit 0
 stage=$(jq -r --arg t "$type" '.agents.roles[$t] // empty | if type == "object" then .stage else . end' "${CLAUDE_PROJECT_DIR:-.}/.claude/wf.json" 2>/dev/null)
 tools=$(sed -n '1,/^---$/{s/^tools:[[:space:]]*//p}' "$f" | sed -n 1p)
+grep -qs '"cocoindex-code"' "${CLAUDE_PROJECT_DIR:-.}/.mcp.json" || tools=$(sed 's/, *mcp__cocoindex-code__search//' <<<"$tools")   # named in the agent file, there only with wf-full
 case $stage in
   implement)
     role="You work in your own git worktree of the project and change its files. The pipeline does the rest: when you finish it commits your files, runs the project's quick check and CI, and sends you the log only if one fails; checklist items such as \`make ci\` is green are its to verify, not yours. The project's build and CI files are not part of your view. The task names its target files: start there."

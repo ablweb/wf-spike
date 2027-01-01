@@ -10,4 +10,5 @@
 /Makefile @ablweb
 /scripts/** @ablweb
 /.gitignore @ablweb
+/.mcp.json @ablweb
 

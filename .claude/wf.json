@@ -40,7 +40,8 @@
         "CODEOWNERS",
         "Makefile",
         "scripts/**",
-        ".gitignore"
+        ".gitignore",
+        ".mcp.json"
       ]
     }
   },
